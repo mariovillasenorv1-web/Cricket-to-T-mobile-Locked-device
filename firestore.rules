@@ -1,0 +1,141 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() > 0
+        && id.size() <= 128
+        && !(id in ['.', '..'])
+        && !id.matches('.*[/\\\\].*');
+    }
+
+    function isValidNonEmptyString(value, maxLen) {
+      return value is string && value.size() > 0 && value.size() <= maxLen;
+    }
+
+    function isValidReadinessStatus(status) {
+      return status in [
+        'CRICKET_OR_ATT_ACTIVE',
+        'SIM_NETWORK_LOCKED',
+        'SIM_NEEDS_ATTENTION',
+        'NO_SIM_DETECTED',
+        'OTHER_CARRIER_OR_UNLOCKED'
+      ];
+    }
+
+    function isValidSnapshot(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'deviceModel',
+          'simState',
+          'simOperator',
+          'networkOperator',
+          'signalSummary',
+          'readinessStatus',
+          'reportText',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'deviceModel',
+          'simState',
+          'simOperator',
+          'networkOperator',
+          'signalSummary',
+          'readinessStatus',
+          'reportText',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidNonEmptyString(data.deviceModel, 120)
+        && isValidNonEmptyString(data.simState, 80)
+        && isValidNonEmptyString(data.simOperator, 120)
+        && isValidNonEmptyString(data.networkOperator, 120)
+        && isValidNonEmptyString(data.signalSummary, 160)
+        && isValidReadinessStatus(data.readinessStatus)
+        && isValidNonEmptyString(data.reportText, 12000)
+        && (!('note' in data) || (data.note is string && data.note.size() <= 500))
+        && data.createdAt is timestamp
+        && data.createdAt <= request.time
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    function isValidSetupProgress(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'completedChecklistIds',
+          'completedApnSteps',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'completedChecklistIds',
+          'completedApnSteps',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.completedChecklistIds is list
+        && data.completedChecklistIds.size() <= 20
+        && data.completedApnSteps is list
+        && data.completedApnSteps.size() <= 20
+        && data.createdAt is timestamp
+        && data.createdAt <= request.time
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/diagnosticSnapshots/{snapshotId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(snapshotId);
+      allow create: if isOwner(userId)
+        && isValidId(snapshotId)
+        && isValidSnapshot(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidId(snapshotId)
+        && isValidSnapshot(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(snapshotId);
+    }
+
+    match /users/{userId}/setupProgress/{progressId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && progressId == 'current';
+      allow create: if isOwner(userId)
+        && progressId == 'current'
+        && isValidSetupProgress(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && progressId == 'current'
+        && isValidSetupProgress(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'completedChecklistIds',
+          'completedApnSteps',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && progressId == 'current';
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

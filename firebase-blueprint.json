@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "DiagnosticSnapshot": {
+      "title": "DiagnosticSnapshot",
+      "description": "User-saved Samsung Galaxy S25 FE (SM-S731U) SIM and network diagnostic snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Detected Android manufacturer and model."
+        },
+        "simState": {
+          "type": "string",
+          "description": "TelephonyManager SIM state label."
+        },
+        "simOperator": {
+          "type": "string",
+          "description": "Detected SIM operator name and MCC-MNC."
+        },
+        "networkOperator": {
+          "type": "string",
+          "description": "Registered cellular network operator."
+        },
+        "signalSummary": {
+          "type": "string",
+          "description": "Formatted signal strength and radio tech summary."
+        },
+        "readinessStatus": {
+          "type": "string",
+          "description": "CarrierReadiness enum name."
+        },
+        "reportText": {
+          "type": "string",
+          "description": "Full diagnostic report text."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional user support note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "deviceModel",
+        "simState",
+        "simOperator",
+        "networkOperator",
+        "signalSummary",
+        "readinessStatus",
+        "reportText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SetupProgress": {
+      "title": "SetupProgress",
+      "description": "Cloud-synced SM-S731U migration checklist and manual APN completion progress.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "completedChecklistIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Completed migration checklist IDs."
+        },
+        "completedApnSteps": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Completed manual APN step numbers."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "completedChecklistIds",
+        "completedApnSteps",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/diagnosticSnapshots/{snapshotId}": {
+      "schema": {
+        "$ref": "#/entities/DiagnosticSnapshot"
+      },
+      "description": "Saved SIM and cellular diagnostic snapshots scoped to an authenticated user."
+    },
+    "/users/{userId}/setupProgress/{progressId}": {
+      "schema": {
+        "$ref": "#/entities/SetupProgress"
+      },
+      "description": "Synced SM-S731U migration checklist and APN walkthrough progress."
+    }
+  }
+}

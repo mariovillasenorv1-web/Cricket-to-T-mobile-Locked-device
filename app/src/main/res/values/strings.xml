@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Cricket SIM Setup</string>
+    <string name="nav_diagnostics">Status</string>
+    <string name="nav_live_telephony">Live SIM</string>
+    <string name="nav_unlock_guide">Unlock</string>
+    <string name="nav_apn_setup">APN</string>
+    <string name="nav_apn_guide">Guide</string>
+    <string name="nav_ai_cloud">AI &amp; Cloud</string>
+    <string name="action_refresh">Refresh diagnostics</string>
+    <string name="action_copy">Copy value</string>
+    <string name="action_copy_all_apn">Copy all APN settings</string>
+    <string name="action_open_apn_settings">Open APN Settings</string>
+    <string name="action_open_wireless_settings">Open Connections Settings</string>
+    <string name="action_open_network_settings">Open Mobile Networks</string>
+    <string name="action_dial_imei">Check IMEI (*#06#)</string>
+    <string name="action_open_cricket_byod">Cricket BYOD Checker</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_download_zip_bundle">Download .zip Bundle</string>
+    <string name="action_share_zip_bundle">Share .zip</string>
+    <string name="notice_title">Unlocked Device Setup Assistant</string>
+    <string name="notice_body">This app reads standard Android SIM and network diagnostics and prepares Cricket APN settings for Samsung Galaxy A54 5G, Galaxy S25 FE, and Galaxy S26. It cannot root the phone or bypass a carrier lock—official carrier unlock (or factory U1 hardware) is required before a Cricket SIM or eSIM will register.</string>
+    <string name="copied_feedback">Copied %1$s to clipboard</string>
+    <string name="settings_fallback_notice">Opened closest system settings screen</string>
+    <string name="settings_unavailable_notice">Could not open system settings on this device</string>
+</resources>

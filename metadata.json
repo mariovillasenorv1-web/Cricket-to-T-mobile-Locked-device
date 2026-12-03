@@ -1,0 +1,6 @@
+{
+  "name": "Cricket SIM Setup",
+  "description": "Device SIM/eSIM diagnostics, official carrier unlock checklist, and Cricket Wireless APN setup assistant for Samsung Galaxy A54 5G, Galaxy S25 FE, and Galaxy S26.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
